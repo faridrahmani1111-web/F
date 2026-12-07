@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آزمون علوم نهم - فصل ششم و هفتم</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', 'Tahoma', 'Segoe UI', sans-serif; }
+    body { background: #eef2f7; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 30px 15px; }
+    .container { max-width: 850px; width: 100%; background: #ffffff; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 30px 35px 40px; }
+    .header { text-align: center; border-bottom: 2px solid #d0dbe8; padding-bottom: 20px; margin-bottom: 25px; }
+    .header h1 { font-size: 1.7rem; color: #1e3a5f; margin-bottom: 8px; }
+    .header .sub { color: #4a6a8a; font-size: 1rem; }
+    .designer { text-align: center; font-size: 0.95rem; color: #6b7f95; margin-top: 8px; font-weight: 500; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; padding: 10px 15px; background: #f4f8fe; border-radius: 14px; border: 1px solid #cddff1; }
+    .timer { font-weight: 700; font-size: 1.3rem; color: #1e3a5f; display: flex; align-items: center; gap: 8px; }
+    .timer.warning { color: #c0392b; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .student-box { background: #f4f8fe; border: 1px solid #cddff1; border-radius: 16px; padding: 22px 25px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .student-box label { font-weight: 600; color: #1e3a5f; font-size: 1rem; }
+    .student-box input { padding: 12px 16px; border: 1px solid #b8cde0; border-radius: 12px; font-size: 1rem; outline: none; transition: 0.25s; }
+    .student-box input:focus { border-color: #3b7dbd; box-shadow: 0 0 0 3px rgba(59,125,189,0.15); }
+    .student-box input::placeholder { color: #9aafc4; }
+    .start-hint { font-size: 0.85rem; color: #6b7f95; margin-top: 4px; }
+    .quiz { display: none; }
+    .question-card { background: #ffffff; border: 1px solid #e0e8f2; border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; transition: 0.2s; }
+    .question-card:hover { border-color: #b8cde0; }
+    .q-title { font-weight: 600; font-size: 1.02rem; color: #1e3a5f; margin-bottom: 14px; display: flex; gap: 8px; line-height: 1.7; }
+    .q-number { background: #1e3a5f; color: #fff; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; margin-top: 2px; }
+    .options { display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
+    .option { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px 14px; border-radius: 12px; border: 1px solid transparent; transition: 0.2s; font-size: 0.97rem; color: #2c4056; line-height: 1.6; }
+    .option:hover { background: #f4f8fe; }
+    .option input[type="radio"] { appearance: none; width: 20px; height: 20px; border: 2px solid #9aafc4; border-radius: 50%; flex-shrink: 0; cursor: pointer; transition: 0.2s; position: relative; }
+    .option input[type="radio"]:checked { border-color: #1e6bb5; background: #1e6bb5; }
+    .option input[type="radio"]:checked::after { content: ''; width: 8px; height: 8px; background: #fff; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .option.correct { background: #dff0e6; border-color: #2e7d4f; }
+    .option.correct input[type="radio"] { border-color: #2e7d4f; background: #2e7d4f; }
+    .option.incorrect { background: #fce4e4; border-color: #c0392b; }
+    .option.incorrect input[type="radio"] { border-color: #c0392b; background: #c0392b; }
+    .btn-group { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+    .btn { padding: 13px 28px; border: none; border-radius: 14px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.25s; flex: 1; min-width: 150px; }
+    .btn-check { background: #1e6bb5; color: #fff; }
+    .btn-check:hover { background: #155a9e; }
+    .btn-reset { background: #e0e8f2; color: #1e3a5f; }
+    .btn-reset:hover { background: #cddff1; }
+    .result-box { margin-top: 22px; padding: 18px 22px; border-radius: 14px; font-size: 1.05rem; font-weight: 600; text-align: center; display: none; }
+    .result-box.show { display: block; }
+    .result-good { background: #dff0e6; color: #1e5e3a; border: 1px solid #9ed4b8; }
+    .result-mid { background: #fff8e1; color: #7a5c00; border: 1px solid #f0d98c; }
+    .result-low { background: #fce4e4; color: #8b1a1a; border: 1px solid #f0a8a8; }
+    .screenshot-note { margin-top: 14px; padding: 12px 16px; background: #fff8e1; border: 1px dashed #f0b429; border-radius: 12px; color: #7a5c00; font-size: 0.95rem; text-align: center; display: none; }
+    .screenshot-note.show { display: block; }
+    .footer { text-align: center; margin-top: 30px; font-size: 0.9rem; color: #8a9db2; border-top: 1px solid #e0e8f2; padding-top: 18px; }
+    .footer strong { color: #1e3a5f; }
+    @media (max-width: 600px) {
+      .container { padding: 20px 16px 28px; }
+      .header h1 { font-size: 1.3rem; }
+      .q-title { font-size: 0.95rem; }
+      .option { font-size: 0.9rem; padding: 8px 10px; }
+      .timer { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>آزمون علوم تجربی پایه نهم</h1>
+    <div class="sub">فصل ششم (زمین‌ساخت ورقه‌ای) و فصل هفتم (آثاری از گذشته زمین)</div>
+    <div class="designer">طراح: مهندس رحمانی</div>
+  </div>
+
+  <div class="top-bar">
+    <div class="timer" id="timerDisplay">⏱ ۱۵:۰۰</div>
+    <div style="font-size:0.9rem;color:#4a6a8a;">زمان باقی‌مانده</div>
+  </div>
+
+  <div class="student-box">
+    <label for="studentName">نام و نام خانوادگی دانش‌آموز:</label>
+    <input type="text" id="studentName" placeholder="مثلاً: علی محمدی" autocomplete="off">
+
+    <label for="studentClass">کلاس:</label>
+    <input type="text" id="studentClass" placeholder="مثلاً: نهم ۲" autocomplete="off">
+
+    <div class="start-hint">با وارد کردن نام، آزمون و تایمر ۱۵ دقیقه‌ای آغاز می‌شود.</div>
+  </div>
+
+  <div class="quiz" id="quiz">
+    <div id="questionsContainer"></div>
+    <div class="btn-group">
+      <button class="btn btn-check" id="checkBtn">مشاهده نتیجه</button>
+      <button class="btn btn-reset" id="resetBtn">شروع مجدد</button>
+    </div>
+    <div class="result-box" id="resultBox"></div>
+    <div class="screenshot-note" id="screenshotNote">
+      📸 لطفاً از این نتیجه به همراه نام و کلاس خود <strong>اسکرین‌شات</strong> بگیرید و برای طراح (مهندس رحمانی) ارسال کنید.
+    </div>
+  </div>
+
+  <div class="footer">
+    طراحی شده توسط <strong>مهندس رحمانی</strong> | کتاب علوم تجربی پایه نهم - آموزش و پرورش جمهوری اسلامی ایران
+  </div>
+</div>
+
+<script>
+  const questions = [
+    // ================== سوالات فصل هفتم (۲۰ سوال) ==================
+    {
+      q: "فسیل چیست؟",
+      options: [
+        "آثار و بقایای جانداران قدیمی که در سنگ‌های رسوبی باقی مانده‌اند.",
+        "نوعی سنگ آذرین که از سرد شدن ماگما تشکیل می‌شود.",
+        "بقایای گیاهان و جانوران که فقط در یخچال‌های طبیعی یافت می‌شوند.",
+        "مواد معدنی که در اثر فرسایش سنگ‌های آذرین به وجود می‌آیند."
+      ],
+      answer: 0
+    },
+    {
+      q: "کدام‌یک از موارد زیر از شرایط لازم برای فسیل شدن جانداران است؟",
+      options: [
+        "قرار گرفتن سریع جسد در معرض اکسیژن و باکتری‌های تجزیه‌کننده",
+        "داشتن قسمت‌های سخت مانند استخوان، دندان یا صدف",
+        "زندگی کردن جاندار در محیط‌های خشکی و بیابانی",
+        "داشتن بدن نرم و بدون اسکلت"
+      ],
+      answer: 1
+    },
+    {
+      q: "دو ویژگی مهم سنگ‌های رسوبی که آن‌ها را برای مطالعه تاریخچه زمین ارزشمند می‌کند، کدام است؟",
+      options: [
+        "سخت بودن و داشتن مواد معدنی کمیاب",
+        "لایه‌لایه بودن و داشتن فسیل",
+        "تشکیل شدن از ماگما و داشتن بلورهای درشت",
+        "قرار گرفتن در عمق زمین و داشتن مواد آلی"
+      ],
+      answer: 1
+    },
+    {
+      q: "در کدام محیط، شرایط برای تشکیل فسیل مناسب‌تر است؟",
+      options: [
+        "بیابان‌های خشک و شنی",
+        "جنگل‌های بارانی استوایی",
+        "محیط‌های دریایی و رسوبات آبی",
+        "قله‌های بلند کوه‌های آتشفشانی"
+      ],
+      answer: 2
+    },
+    {
+      q: "فسیل قالب خارجی چگونه تشکیل می‌شود؟",
+      options: [
+        "وقتی مواد رسوبی به داخل صدف نفوذ کرده و سطح داخلی آن را ثبت کند.",
+        "وقتی شکل و برجستگی‌های سطح خارجی صدف یا اسکلت جاندار در رسوبات باقی بماند.",
+        "وقتی جسد جاندار به طور کامل در صمغ گیاهان حفظ شود.",
+        "وقتی ردپای جاندار بر روی رسوبات باقی بماند."
+      ],
+      answer: 1
+    },
+    {
+      q: "فسیل راهنما چه ویژگی‌هایی دارد؟",
+      options: [
+        "فقط در یک منطقه خاص یافت می‌شود و تشخیص آن دشوار است.",
+        "پراکندگی گسترده دارد، تشخیص آن آسان است و محدوده سنی مشخصی دارد.",
+        "همیشه متعلق به جانداران پیچیده و بزرگ‌جثه است.",
+        "فقط در سنگ‌های آذرین تشکیل می‌شود."
+      ],
+      answer: 1
+    },
+    {
+      q: "وجود فسیل مرجان در یک لایه رسوبی نشان‌دهنده چه محیطی در گذشته است؟",
+      options: [
+        "محیطی خشک و بیابانی",
+        "محیطی دریایی، گرم و کم‌عمق",
+        "محیطی یخچالی و قطبی",
+        "محیطی آتشفشانی و پر از گدازه"
+      ],
+      answer: 1
+    },
+    {
+      q: "کدام‌یک از موارد زیر از کاربردهای فسیل‌ها نیست؟",
+      options: [
+        "کمک به یافتن ذخایر سوخت‌های فسیلی مانند نفت و گاز",
+        "اثبات جابه‌جایی قاره‌ها",
+        "تعیین سن نسبی لایه‌های سنگی",
+        "تعیین دقیق دمای فعلی هوا در منطقه"
+      ],
+      answer: 3
+    },
+    {
+      q: "شباهت فسیل‌های حاشیه غربی آفریقا و حاشیه شرقی آمریکای جنوبی چه چیزی را ثابت می‌کند؟",
+      options: [
+        "این دو قاره در گذشته به یکدیگر متصل بوده‌اند.",
+        "این دو قاره همیشه از هم جدا بوده‌اند.",
+        "فسیل‌ها در هر دو قاره به طور مستقل و همزمان تشکیل شده‌اند.",
+        "آب‌وهوای این دو منطقه کاملاً یکسان است."
+      ],
+      answer: 0
+    },
+    {
+      q: "وجود ذخایر زغال‌سنگ در یک منطقه نشان‌دهنده چه شرایطی در گذشته آن منطقه است؟",
+      options: [
+        "وجود بیابان خشک و گرم",
+        "وجود جنگل و آب‌وهوای گرم و مرطوب",
+        "وجود یخچال‌های طبیعی",
+        "وجود فعالیت‌های شدید آتشفشانی"
+      ],
+      answer: 1
+    },
+    {
+      q: "در توالی لایه‌های رسوبی که وارونه نشده‌اند، کدام لایه قدیمی‌تر است؟",
+      options: [
+        "لایه بالایی",
+        "لایه پایینی",
+        "همه لایه‌ها همزمان تشکیل شده‌اند.",
+        "سن لایه‌ها را نمی‌توان تعیین کرد."
+      ],
+      answer: 1
+    },
+    {
+      q: "مهم‌ترین عامل در تشکیل فسیل چیست؟",
+      options: [
+        "دور ماندن بقایای جاندار از تجزیه و فساد سریع",
+        "قرار گرفتن جسد در معرض نور مستقیم خورشید",
+        "وجود اکسیژن فراوان در محیط",
+        "داشتن بدن نرم و بدون قسمت‌های سخت"
+      ],
+      answer: 0
+    },
+    {
+      q: "کدام‌یک از محیط‌های زیر برای تشکیل فسیل کامل (حتی قسمت‌های نرم) مناسب است؟",
+      options: [
+        "رسوبات دریایی",
+        "صمغ گیاهان و یخچال‌های طبیعی",
+        "بیابان‌های شنی",
+        "خاک‌های کشاورزی"
+      ],
+      answer: 1
+    },
+    {
+      q: "در فرایند جایگزینی مواد معدنی، معمولاً چه موادی جایگزین قسمت‌های سخت جاندار می‌شوند؟",
+      options: [
+        "ترکیبات آهن و مس",
+        "ترکیبات سیلیسی و آهکی",
+        "ترکیبات سدیم و پتاسیم",
+        "ترکیبات کربنی و نیتروژنی"
+      ],
+      answer: 1
+    },
+    {
+      q: "دانشمندان علت انقراض دایناسورها را چه می‌دانند؟",
+      options: [
+        "برخورد شهاب‌سنگ بزرگ و بلند شدن گرد و غبار که مانع رسیدن نور خورشید شد.",
+        "شیوع یک بیماری ویروسی در میان دایناسورها",
+        "شکار بی‌رویه دایناسورها توسط انسان‌های اولیه",
+        "تغییرات تدریجی آب‌وهوا در طول میلیون‌ها سال"
+      ],
+      answer: 0
+    },
+    {
+      q: "فسیل‌های ردیابی چه نوع فسیل‌هایی هستند؟",
+      options: [
+        "فسیل‌هایی که از بقایای استخوان و دندان تشکیل شده‌اند.",
+        "فسیل‌هایی که شواهدی از فعالیت‌های زیستی مانند ردپا، خزیدن یا استراحت را نشان می‌دهند.",
+        "فسیل‌هایی که فقط در صمغ گیاهان یافت می‌شوند.",
+        "فسیل‌هایی که در سنگ‌های آذرین تشکیل می‌شوند."
+      ],
+      answer: 1
+    },
+    {
+      q: "زمین‌شناسان برای تعیین سن لایه‌های سنگی با استفاده از فسیل راهنما، به چه چیزی توجه می‌کنند؟",
+      options: [
+        "رنگ و سختی لایه‌های سنگی",
+        "محدوده سنی مشخص فسیل راهنما",
+        "عمق قرارگیری لایه‌ها",
+        "نوع مواد معدنی تشکیل‌دهنده لایه‌ها"
+      ],
+      answer: 1
+    },
+    {
+      q: "کدام‌یک از موارد زیر جزء مکان‌های غیردریایی تشکیل فسیل است؟",
+      options: [
+        "اقیانوس‌ها و دریاها",
+        "دریاچه‌ها، مرداب‌ها و معادن نمک",
+        "رسوبات عمیق دریایی",
+        "سواحل شنی دریاها"
+      ],
+      answer: 1
+    },
+    {
+      q: "فسیل‌شناسان از فسیل‌ها به عنوان چه چیزی برای تفسیر تاریخچه زمین استفاده می‌کنند؟",
+      options: [
+        "شواهدی برای تفسیر و بازسازی تاریخچه زمین",
+        "ابزاری برای تعیین دقیق دمای فعلی زمین",
+        "روشی برای تولید سوخت‌های فسیلی",
+        "معیاری برای سنجش سختی سنگ‌ها"
+      ],
+      answer: 0
+    },
+    {
+      q: "منظور از عبارت «حال کلیدی برای گذشته است» در زمین‌شناسی چیست؟",
+      options: [
+        "با مطالعه فرایندهای طبیعی امروزی می‌توان درباره شرایط گذشته زمین اطلاعات کسب کرد.",
+        "گذشته زمین هیچ ارتباطی با حال ندارد.",
+        "فقط فسیل‌ها می‌توانند گذشته را نشان دهند.",
+        "زمین‌شناسان فقط به آینده زمین توجه دارند."
+      ],
+      answer: 0
+    },
+
+    // ================== سوالات فصل ششم (۱۰ سوال) ==================
+    {
+      q: "نخستین خشکی واحد روی زمین چه نام داشت؟",
+      options: ["لورازیا", "گندوانا", "پانگه‌آ", "تتیس"],
+      answer: 2
+    },
+    {
+      q: "اقیانوسی که در گذشته پانگه‌آ را احاطه کرده بود، چه نام داشت؟",
+      options: ["آرام", "اطلس", "هند", "پانتالاسا"],
+      answer: 3
+    },
+    {
+      q: "دریایی که بین دو خشکی لورازیا و گندوانا قرار داشت، چه نامیده می‌شود؟",
+      options: ["مدیترانه", "تتیس", "سرخ", "کارائیب"],
+      answer: 1
+    },
+    {
+      q: "نظریه جابه‌جایی قاره‌ها نخستین بار توسط چه کسی مطرح شد؟",
+      options: ["نیوتن", "داروین", "دموکریت", "آلفرد وگنر"],
+      answer: 3
+    },
+    {
+      q: "عامل اصلی حرکت ورقه‌های سنگ‌کره چیست؟",
+      options: [
+        "جریان‌های همرفتی در گوشته",
+        "نیروی جاذبه ماه",
+        "وزش بادهای شدید",
+        "فعالیت‌های انسانی"
+      ],
+      answer: 0
+    },
+    {
+      q: "سه نوع حرکت ورقه‌های سنگ‌کره کدام‌اند؟",
+      options: [
+        "واگرا (دورشونده)، همگرا (نزدیک‌شونده)، امتدادلغز",
+        "عمودی، افقی، مورب",
+        "سریع، کند، ثابت",
+        "چرخشی، خطی، نوسانی"
+      ],
+      answer: 0
+    },
+    {
+      q: "در محل دور شدن ورقه‌های سنگ‌کره از هم، جریان همرفتی سست‌کره رو به ...... است.",
+      options: ["بالا", "پایین", "شرق", "غرب"],
+      answer: 0
+    },
+    {
+      q: "کدام شواهد، نظریه اتصال قاره‌ها در گذشته را تقویت می‌کند؟",
+      options: [
+        "شباهت آب‌وهوای قاره‌ها",
+        "یکسان بودن جمعیت قاره‌ها",
+        "تشابه فسیل‌ها و سنگ‌ها در قاره‌های مختلف",
+        "یکسان بودن وسعت قاره‌ها"
+      ],
+      answer: 2
+    },
+    {
+      q: "زمین‌ساخت ورقه‌ای بیان می‌کند که ......",
+      options: [
+        "سنگ‌کره از یک ورقه یکپارچه تشکیل شده است.",
+        "سنگ‌کره از ورقه‌های مجزا تشکیل شده که روی خمیرکره حرکت می‌کنند.",
+        "فقط قاره‌ها حرکت می‌کنند.",
+        "فقط کف اقیانوس‌ها حرکت می‌کند."
+      ],
+      answer: 1
+    },
+    {
+      q: "کدام دریاچه، بازمانده دریای تتیس به شمار می‌رود؟",
+      options: ["ارومیه", "وان", "بایکال", "مازندران (خزر)"],
+      answer: 3
+    }
+  ];
+
+  // ================== متغیرهای اصلی ==================
+  const container = document.getElementById('questionsContainer');
+  const quizDiv = document.getElementById('quiz');
+  const resultBox = document.getElementById('resultBox');
+  const screenshotNote = document.getElementById('screenshotNote');
+  const checkBtn = document.getElementById('checkBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const studentNameInput = document.getElementById('studentName');
+  const studentClassInput = document.getElementById('studentClass');
+  const timerDisplay = document.getElementById('timerDisplay');
+
+  let timerInterval = null;
+  let timeLeft = 15 * 60; // 15 دقیقه
+  let timerStarted = false;
+  let quizFinished = false;
+
+  // ================== توابع ==================
+  function renderQuestions() {
+    container.innerHTML = '';
+    questions.forEach((q, index) => {
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.dataset.index = index;
+
+      const title = document.createElement('div');
+      title.className = 'q-title';
+      title.innerHTML = `<span class="q-number">${index + 1}</span><span>${q.q}</span>`;
+      card.appendChild(title);
+
+      const optionsDiv = document.createElement('div');
+      optionsDiv.className = 'options';
+
+      q.options.forEach((opt, optIndex) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = `q${index}`;
+        radio.value = optIndex;
+        const span = document.createElement('span');
+        span.textContent = opt;
+        label.appendChild(radio);
+        label.appendChild(span);
+        optionsDiv.appendChild(label);
+      });
+
+      card.appendChild(optionsDiv);
+      container.appendChild(card);
+    });
+  }
+
+  function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
+
+  function updateTimerDisplay() {
+    timerDisplay.textContent = `⏱ ${formatTime(timeLeft)}`;
+    if (timeLeft <= 60) {
+      timerDisplay.classList.add('warning');
+    } else {
+      timerDisplay.classList.remove('warning');
+    }
+  }
+
+  function startTimer() {
+    if (timerStarted) return;
+    timerStarted = true;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timeUp();
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timerStarted = false;
+  }
+
+  function resetTimer() {
+    stopTimer();
+    timeLeft = 15 * 60;
+    updateTimerDisplay();
+    timerDisplay.classList.remove('warning');
+  }
+
+  function timeUp() {
+    if (quizFinished) return;
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+    checkBtn.disabled = true;
+    finishQuiz(true);
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    alert('⏰ زمان آزمون به پایان رسید! پاسخ‌های شما به صورت خودکار بررسی شد.');
+  }
+
+  function finishQuiz(auto = false) {
+    quizFinished = true;
+    const name = studentNameInput.value.trim() || 'بدون نام';
+    const className = studentClassInput.value.trim() || 'نامشخص';
+    let correctCount = 0;
+
+    questions.forEach((q, index) => {
+      const card = container.querySelector(`.question-card[data-index="${index}"]`);
+      if (!card) return;
+      const options = card.querySelectorAll('.option');
+      const selected = card.querySelector(`input[name="q${index}"]:checked`);
+      const selectedValue = selected ? parseInt(selected.value) : -1;
+
+      options.forEach(opt => opt.classList.remove('correct', 'incorrect'));
+
+      if (selectedValue === q.answer) {
+        correctCount++;
+        if (selectedValue >= 0) options[q.answer].classList.add('correct');
+      } else {
+        if (selectedValue >= 0) options[selectedValue].classList.add('incorrect');
+        options[q.answer].classList.add('correct');
+      }
+      card.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+    });
+
+    const total = questions.length;
+    const percentage = Math.round((correctCount / total) * 100);
+
+    let resultClass = '';
+    let message = '';
+
+    if (percentage >= 80) {
+      resultClass = 'result-good';
+      message = `عالی ${name} عزیز (کلاس ${className})! 🌟 تعداد ${correctCount} پاسخ صحیح از ${total} سوال (${percentage}%)`;
+    } else if (percentage >= 50) {
+      resultClass = 'result-mid';
+      message = `خوب ${name} جان (کلاس ${className})! 👍 تعداد ${correctCount} پاسخ صحیح از ${total} سوال (${percentage}%)`;
+    } else {
+      resultClass = 'result-low';
+      message = `${name} عزیز (کلاس ${className})، تعداد ${correctCount} پاسخ صحیح از ${total} سوال (${percentage}%) - نیاز به مطالعه بیشتر داری.`;
+    }
+
+    resultBox.className = `result-box show ${resultClass}`;
+    resultBox.textContent = message;
+    screenshotNote.classList.add('show');
+
+    if (!auto) {
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function resetQuiz() {
+    resetTimer();
+    quizFinished = false;
+
+    document.querySelectorAll('input[type="radio"]').forEach(r => {
+      r.checked = false;
+      r.disabled = false;
+    });
+    document.querySelectorAll('.option').forEach(el => {
+      el.classList.remove('correct', 'incorrect');
+    });
+
+    resultBox.classList.remove('show');
+    resultBox.textContent = '';
+    resultBox.className = 'result-box';
+    screenshotNote.classList.remove('show');
+
+    checkBtn.disabled = false;
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    studentNameInput.focus();
+  }
+
+  // ================== رویدادها ==================
+  studentNameInput.addEventListener('input', function() {
+    const name = this.value.trim();
+    if (name.length > 0) {
+      if (quizDiv.style.display !== 'block') {
+        quizDiv.style.display = 'block';
+        renderQuestions();
+        resetTimer();
+        startTimer();
+        checkBtn.disabled = false;
+        quizFinished = false;
+        resultBox.classList.remove('show');
+        screenshotNote.classList.remove('show');
+      } else if (!timerStarted && !quizFinished) {
+        startTimer();
+      }
+    } else {
+      quizDiv.style.display = 'none';
+      stopTimer();
+      resetTimer();
+      quizFinished = false;
+    }
+  });
+
+  checkBtn.addEventListener('click', function() {
+    stopTimer();
+    finishQuiz(false);
+  });
+
+  resetBtn.addEventListener('click', function() {
+    resetQuiz();
+    if (studentNameInput.value.trim().length > 0) {
+      quizDiv.style.display = 'block';
+      renderQuestions();
+      resetTimer();
+      startTimer();
+      checkBtn.disabled = false;
+      quizFinished = false;
+      resultBox.classList.remove('show');
+      screenshotNote.classList.remove('show');
+    }
+  });
+
+  // مقداردهی اولیه
+  renderQuestions();
+  resetTimer();
+  timerDisplay.textContent = `⏱ ${formatTime(timeLeft)}`;
+</script>
+</body>
+</html>
